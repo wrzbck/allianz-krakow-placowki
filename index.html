@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Map with Addresses</title>
+
+    <!-- Leaflet CSS -->
+    <link
+            rel="stylesheet"
+            href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // Sample data: name + address
+    const locations = [
+        { name: "Przychodnia Krakowska", address: "Józefa Mehoffera 6, 31-322 Krakow, Poland" },
+        { name: "Przychodnia Krakowska", address: "Zachodnia 5, 30-350 Krakow, Poland" },
+        { name: "Scanmed Multimedis", address: "Podgórska 36, 31-536 Krakow, Poland" },
+        { name: "Scanmed", address: "Armii Krajowej 5, 30-150 Krakow, Poland" },
+        { name: "Przychodnia Medycyny Pracy Eskulap", address: "Złotej Jesieni 7, 31-827 Krakow, Poland" },
+        { name: "Punkt Pobrań Synevo", address: "Wysłouchów 41A, 30-611 Krakow, Poland" },
+        { name: "Punkt Pobrań Synevo", address: "Polonijna 7, 30-668 Krakow, Poland" },
+        { name: "Punkt Pobrań Synevo", address: "Mazowiecka 30, 30-019 Krakow, Poland" },
+        { name: "Punkt Pobrań Synevo", address: "Mogilska 21, 31-542 Krakow, Poland" },
+        { name: "Synevo", address: "Miłkowskiego 9, 30-349 Krakow, Poland" },
+        { name: "Punkt Pobrań Synevo", address: "Leopolda Okulickiego 49, 31-637 Krakow, Poland" },
+        { name: "Punkt Pobrań Synevo", address: "Kluczborska 17, 31-271 Krakow, Poland" },
+        { name: "Centrum Medyczne Polmed", address: "Lubicz 23A, 31-503 Krakow, Poland" },
+        { name: "MEDICINA", address: "Barska 12, 30-307 Krakow, Poland" },
+        { name: "MEDICINA", address: "Grzegórzecka 67C, 31-559 Krakow, Poland" },
+        { name: "Przychodnia Zdrowia Rodziny im. Św. Jadwigi", address: "Bosaków 11, 31-476 Krakow, Poland" },
+        { name: "CenterMed Szpital i Przychodnia", address: "Łazarza 14, 31-530 Krakow, Poland" },
+        { name: "Rehabilitica", address: "Rusznikarska 14A, 31-261 Krakow, Poland" },
+        { name: "NZOZ nMed", address: "Radzikowskiego 17, 31-315 Krakow, Poland" },
+        { name: "Przychodnia Wola Duchacka", address: "Białoruska 15, 30-638 Krakow, Poland" },
+        { name: "Przychodnia Borek Fałęcki", address: "Juliana Ursyna Niemcewicza 7, 30-424 Krakow, Poland" },
+        { name: "Przychodnie Nowa Huta", address: "Osiedle Krakowiaków 43, 31-964 Krakow, Poland" },
+        { name: "Przychodnia Dębniki", address: "Szwedzka 27, 30-315 Krakow, Poland" },
+        { name: "Przychodnia Kurdwanów", address: "Marii i Bolesława Wysłouchów 43, 30-611 Krakow, Poland" },
+        { name: "Przychodnia Kozłówek", address: "Na Kozłówce 29, 30-631 Krakow, Poland" },
+        { name: "Przychodnia Ruczaj - Zaborze", address: "Miłkowskiego 19, 30-315 Krakow, Poland" },
+        { name: "Przychodnia Stare Podgórze", address: "Tadeusza Kutrzeby 4, 30-515 Krakow, Poland" },
+        { name: "Przychodnia Płaszów", address: "Płaszowska 63, 30-713 Krakow, Poland" },
+        { name: "Przychodnia Ruczaj - Zachodnia", address: "Zachodnia 27, 30-315 Krakow, Poland" },
+        { name: "Centrum Medyczne Enel-Med Wadowicka", address: "Wadowicka 3, 30-347 Krakow, Poland" },
+        { name: "Centrum Medyczne ENEL-MED Klimeckiego", address: "Stanisława Klimeckiego 1, 30-705 Krakow, Poland" },
+        { name: "Centrum Medyczne Enel-Med Galeria Krakowska", address: "Pawia 5, 31-154 Krakow, Poland" },
+        { name: "Belugamed", address: "Obopólna 4A, 30-069 Krakow, Poland" },
+        { name: "NZOZ CM Da Vinci", address: "Piekarska 3, 31-067 Krakow, Poland" },
+        { name: "NZOZ LARMED", address: "Lwowska 17, 30-548 Krakow, Poland" },
+        { name: "Centrum Medyczne Plejady", address: "Tadeusza Szafrana 5D, 30-363 Krakow, Poland" },
+        { name: "Niepubliczna Poradnia Psychologiczna", address: "Grottgera 1, 30-035 Krakow, Poland" },
+        { name: "ZUM M-P-K", address: "Jana Brożka 1, 30-347 Krakow, Poland" },
+        { name: "Centrum Medyczne iMed24", address: "Michała Życzkowskiego 29, 31-864 Krakow, Poland" },
+        { name: "Centrum Terapii i Rozwoju Open Medical", address: "Gęsia 22A, 31-535 Krakow, Poland" },
+        { name: "Specjalistyczne Centrum Leczenia Dzieci i Młodzieży", address: "Wielicka 25, 30-552 Krakow, Poland" },
+        { name: "Ars-Medica", address: "Olszańska 5, 31-513 Krakow, Poland" },
+        { name: "Ars-Medica", address: "Warszawska 17, 31-155 Krakow, Poland" },
+        { name: "MyDoctor", address: "Józefa Dietla 80, 31-073 Krakow, Poland" },
+        { name: "Centrum Medyczne Progamed", address: "Leona Petrażyckiego 99, 30-399 Krakow, Poland" },
+        { name: "Rehabilitacja PROGAMED", address: "Stanisława Działowskiego 1, 30-399 Krakow, Poland" },
+        { name: "Małopolskie Centrum Krioterapii", address: "Mazowiecka 24, 30-036 Krakow, Poland" },
+        { name: "Małopolskie Centrum Krioterapii Zakład Rehabilitacji", address: "Aleja Pokoju 82, 31-564 Krakow, Poland" },
+        { name: "VITA MEDICAL", address: "Basztowa 3, 31-143 Krakow, Poland" },
+        { name: "ALLMEDICA", address: "Zakopiańska 2A, 30-418 Krakow, Poland" },
+        { name: "Allmedica", address: "Adolfa Dygasińskiego 2D, 30-820 Krakow, Poland" },
+        { name: "Fizjosport", address: "Mogilska 118, 31-445 Krakow, Poland" },
+        { name: "LARDENT", address: "Śliczna 34B, 31-444 Krakow, Poland" },
+        { name: "TOMMA Rezonans Magnetyczny", address: "Kalwaryjska 59, 30-504 Krakow, Poland" },
+        { name: "Stan-Med", address: "Wrocławska 53E, 30-006 Krakow, Poland" },
+        { name: "NZOZ REVITA", address: "Osiedle Kolorowe 21, 31-949 Krakow, Poland" },
+        { name: "Przychodnia Lekarska Diamed", address: "Alberta Schweitzera 7, 30-695 Krakow, Poland" },
+        { name: "Pracownia Rezonansu Magnetycznego", address: "Josepha Conrada 79, 31-357 Krakow, Poland" },
+        { name: "Fedmed", address: "Grodzka 50, 31-044 Krakow, Poland" },
+        { name: "Stomatologia Tomaszewska", address: "Juliusza Słowackiego 58, 30-004 Krakow, Poland" },
+        { name: "NZOZ WERRA", address: "Wacława Lipińskiego 1, 30-349 Krakow, Poland" },
+        { name: "Centrum Rehabilitacji Feel Better", address: "Kobierzyńska 98, 30-382 Krakow, Poland" },
+        { name: "CM Woś & Piwowarczyk", address: "Dąbska 18N, 31-572 Krakow, Poland" },
+        { name: "Centrum Medyczne IMIcare Prestige", address: "Wrocławska 43A, 30-011 Krakow, Poland" },
+        { name: "Centrum Medyczne IMIcare", address: "Zabłocie 25, 30-701 Krakow, Poland" },
+        { name: "Medfit - Rehabilitacja", address: "Olszańska 5, 31-513 Krakow, Poland" },
+        { name: "Centrum Medyczne Medic House", address: "Świętokrzyska 10, 30-015 Krakow, Poland" },
+        { name: "Śląskie Laboratoria Analityczne", address: "Zakopiańska 110, 30-435 Krakow, Poland" },
+        { name: "Śląskie Laboratoria Analityczne", address: "Wapowskiego 3, 30-399 Krakow, Poland" },
+        { name: "Centrum Medyczne Semper Fortis", address: "Krowoderska 17, 31-141 Krakow, Poland" },
+        { name: "Centrum Medyczne Semper Fortis", address: "Borkowska 25B, 30-438 Krakow, Poland" },
+        { name: "Centrum Medyczne LiderDent", address: "Mogilska 21, 31-542 Krakow, Poland" },
+        { name: "Intermed", address: "Rydlówka 44, 30-363 Krakow, Poland" },
+        { name: "Rajtar-Medica", address: "Osiedle Na Lotnisku 1, 31-801 Krakow, Poland" },
+        { name: "Poradnia Dietetyczna MEDIS", address: "Edwarda Dembowskiego 8, 30-540 Krakow, Poland" },
+        { name: "NZOZ Specjal Dent", address: "Juliana Dunajewskiego 5, 31-133 Krakow, Poland" },
+        { name: "Monika Bobrzańska", address: "Szlak 20, 31-161 Krakow, Poland" },
+        { name: "Renata Drapała Nowomed", address: "Zygmunta Miłkowskiego 3, 30-349 Krakow, Poland" },
+        { name: "Anatomica Centrum Rehabilitacji", address: "Szymona Zimorowicza 1A, 31-227 Krakow, Poland" },
+        { name: "Influmed", address: "Twardowskiego 37, 30-312 Krakow, Poland" },
+        { name: "HSM Clinic", address: "Lekarska 1, 31-203 Krakow, Poland" },
+        { name: "HSM Clinic", address: "Osiedle Kolorowe 25A, 31-941 Krakow, Poland" },
+        { name: "Centrum Medyczne Linden", address: "Lipska 8, 30-721 Krakow, Poland" },
+        { name: "PZU Zdrowie", address: "Kotlarska 11, 31-539 Krakow, Poland" },
+        { name: "PZU Zdrowie Kraków Prądnicka", address: "Prądnicka 20A, 30-002 Krakow, Poland" },
+        { name: "PZU Zdrowie Kraków Niska", address: "Niska 2, 31-306 Krakow, Poland" },
+        { name: "Małgorzata Skalny Kinesis", address: "Kazimierza Wielkiego 43, 30-074 Krakow, Poland" },
+        { name: "Pro Creative Poradnia Lekarska", address: "Czysta 5, 31-121 Krakow, Poland" },
+        { name: "Future Meds Zdrowie", address: "Mikołaja Kopernika 32, 31-501 Krakow, Poland" },
+        { name: "Reha Athletica", address: "Tadeusza Szafrana 5D, 30-363 Krakow, Poland" },
+        { name: "Centrum Medyczne Pod Fortem", address: "Pod Fortem 2C, 31-302 Krakow, Poland" },
+        { name: "Strefa Dobrej Medycyny", address: "Ignacego Daszyńskiego 12, 31-537 Krakow, Poland" },
+        { name: "Placówka 3", address: "Franciszka Kniaźnina 2, 31-637 Krakow, Poland" },
+        { name: "Placówka 2", address: "Zakopiańska 72D, 30-418 Krakow, Poland" },
+        { name: "Placówka 1", address: "Aleja Pokoju 16, 31-564 Krakow, Poland" },
+        { name: "Pure-Dent Centrum Stomatologii", address: "Księdza Józefa Kurzei 2, 31-618 Krakow, Poland" },
+        { name: "Just Well Rehabilitacja", address: "Nieznana 4, 31-464 Krakow, Poland" },
+        { name: "FizjoHuta", address: "Osiedle Jagiellońskie 19, 31-834 Krakow, Poland" },
+        { name: "Gabinety Rehabilitacyjne Reha Krak", address: "Jana Kasprowicza 1, 31-523 Krakow, Poland" },
+        { name: "Euromedica", address: "Aleja Kijowska 64, 30-079 Krakow, Poland" },
+        { name: "FizjoBodyMed", address: "Świętej Gertrudy 17, 31-048 Krakow, Poland" },
+        { name: "Centrum Medyczne Smart", address: "Borkowska 17A, 30-438 Krakow, Poland" },
+        { name: "MEDISTICA", address: "Kazimierza Wielkiego 47, 30-074 Krakow, Poland" },
+        { name: "Medistica Osteomed", address: "Kazimierza Wielkiego 57, 30-074 Krakow, Poland" },
+        { name: "Medistica Ginekologia & Płodność", address: "Dąbska 11, 31-572 Krakow, Poland" },
+        { name: "Chirurgia i Piękno", address: "Dąbska 11, 31-572 Krakow, Poland" },
+        { name: "Skanai", address: "Śliczna 36, 31-444 Krakow, Poland" },
+        { name: "Vistula Clinic - Allmedis", address: "Na Zakolu Wisły 12C, 30-729 Krakow, Poland" },
+        { name: "Pracownia MR w Krakowie 1", address: "Królewska 51, 30-081 Krakow, Poland" },
+        { name: "Pracownia MR w Krakowie", address: "Wielicka 265, 30-663 Krakow, Poland" },
+        { name: "Gabinet Dietetyki Klinicznej", address: "Zenona Klemensiewicza 1, 31-482 Krakow, Poland" },
+        { name: "Gabinet Dietetyki Klinicznej", address: "Starowiślna 83, 31-052 Krakow, Poland" },
+        { name: "Newmedical", address: "Sokołowskiego 19, 31-436 Krakow, Poland" },
+        { name: "HSM Clinic Podgórze", address: "Zakopiańska 16, 30-418 Krakow, Poland" },
+        { name: "SE+ Studio Stomatologii Estetycznej", address: "Stefana Batorego 6, 31-135 Krakow, Poland" },
+        { name: "Gabinet Psychoterapii dr Katarzyna Wybrańczyk", address: "Moniuszki 19, 31-513 Krakow, Poland" },
+        { name: "Krakowskie Centrum Diagnostyczno Kliniczne", address: "Beliny-Prażmowskiego 60, 31-514 Krakow, Poland" },
+        { name: "Centrum Medyczne Insmind", address: "Wielicka 72, 30-552 Krakow, Poland" },
+        { name: "Prywatna Praktyka Lekarska Olga Waligórska", address: "Brożka 1, 30-347 Krakow, Poland" },
+        { name: "Marta Szymańska-Sowula Dental Clinic", address: "Bolesława Orlińskiego 5, 31-878 Krakow, Poland" }
+    ];
+
+    // Initialize map
+    const map = L.map("map").setView([51.505, -0.09], 4);
+
+    // OpenStreetMap tiles (no API key)
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap contributors"
+    }).addTo(map);
+
+    // Geocode an address using Nominatim
+    async function geocode(location) {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location.address)}`;
+
+        const response = await fetch(url, {
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        const data = await response.json();
+
+        if (data.length > 0) {
+            const lat = data[0].lat;
+            const lon = data[0].lon;
+
+            const marker = L.marker([lat, lon]).addTo(map);
+            marker.bindPopup(`<strong>${location.name}</strong><br>${location.address}`);
+        }
+    }
+
+    // Load locations with delay (respect Nominatim usage policy)
+    async function loadLocations() {
+        for (const location of locations) {
+            await geocode(location);
+            await new Promise(r => setTimeout(r, 1000)); // 1 second delay
+        }
+    }
+
+    loadLocations();
+</script>
+
+</body>
+</html>
